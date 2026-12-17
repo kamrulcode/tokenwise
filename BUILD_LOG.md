@@ -44,7 +44,37 @@ multi-day schedule.
 - Initialised git and committed this increment honestly (single Day-1 commit;
   no fabricated history).
 
-Next increments (planned, not yet done): Supabase schema + spend-cap ledger,
-API routes (intake/report/leads) with rate limiting, UI (multi-workload form,
-localStorage, results + Recharts, shareable report page + dynamic OG image),
-Resend emails, README, deploy to Vercel.
+### Later the same day (still 2026-12-17): backend, UI, verification
+
+- Backend: `supabase/migrations/0001_init.sql` (reports, leads,
+  `ai_spend_ledger` with atomic `reserve_ai_spend`/`settle_ai_spend` RPCs for
+  the hard $5/day cap, RLS on with no anon policies); env parsing that lets
+  the app run keyless; Supabase service access with a flagged in-memory
+  fallback (`persisted: false`); Resend transactional email (no-op with a
+  stated reason when unconfigured); AI intake restricted to structured
+  extraction with strict JSON + Zod validation; private-field redaction for
+  public reports; per-process rate limiter (limitation documented).
+- API routes: `POST /api/intake` (validate → rate-limit → configured? →
+  reserve budget → call → settle; every failure returns `fallback: "manual"`),
+  `POST /api/reports` (server re-runs the deterministic engine, redacts,
+  persists, captures lead, emails), `GET /api/reports/[slug]`.
+- UI: multi-workload editable form with provider-grouped model selects,
+  localStorage draft autosave, AI intake with inferred/missing-field
+  indicators and assumptions panel, live results (totals cards, Recharts
+  stage + lever charts, per-workload lever audit trail with skip reasons,
+  price-source links, the 20% commitment assumption callout), save/share/
+  email flow. Public `/r/[slug]` page with `generateMetadata` and dynamic
+  OG images (`next/og`); Next 16 `src/proxy.ts` adds API security headers.
+- Verification (all on 2026-12-17): 35 Vitest tests pass, ESLint and
+  `tsc --noEmit` clean, production build passes. Runtime smoke tests found
+  and fixed two real bugs: Satori OG images need single-text/flex children
+  (was HTTP 500, now 200 PNG), and a missing report slug returned a streamed
+  soft-200 (now a real 404 by loading the report in the page before render).
+  One real bug found by the production smoke test: Next bundles route/page
+  entries separately, duplicating the in-memory fallback store across module
+  copies, so a saved report 404'd on its public page. Fixed by keeping the
+  fallback stores on `globalThis` (process-wide) in
+  `src/lib/supabase/server.ts`; Supabase removes the fallback entirely.
+  Not yet done:
+  creating the Supabase/Resend/LLM accounts (none exist yet — see README
+  setup), applying the migration, and deploying to Vercel.

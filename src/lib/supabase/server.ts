@@ -23,8 +23,19 @@ export function getServiceClient(): SupabaseClient | null {
 }
 
 // ------------------------------------------------------------------ reports
+// NOTE: the fallback stores live on globalThis, not in module scope. Next.js
+// bundles each route/page separately, so a module-level Map in this file can
+// exist as several independent copies (the API route writes one copy, the
+// page reads another). globalThis is process-wide and survives that.
 
-const memoryReports = new Map<string, StoredReport>();
+interface FallbackStores {
+  reports: Map<string, StoredReport>;
+  spend: Map<string, { reserved: bigint; settled: bigint }>;
+}
+
+const stores: FallbackStores = ((globalThis as { __tokenwiseStores?: FallbackStores }).__tokenwiseStores ??=
+  { reports: new Map(), spend: new Map() });
+const memoryReports = stores.reports;
 
 export async function insertReport(report: StoredReport): Promise<boolean> {
   const client = getServiceClient();
@@ -76,7 +87,7 @@ export async function insertLead(email: string, reportSlug: string | null): Prom
 
 // ------------------------------------------------------- AI spend cap ledger
 
-const memorySpend = new Map<string, { reserved: bigint; settled: bigint }>();
+const memorySpend = stores.spend;
 
 function utcToday(): string {
   return new Date().toISOString().slice(0, 10);

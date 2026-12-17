@@ -1,36 +1,139 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokenWise — LLM Cost Optimizer
 
-## Getting Started
+TokenWise estimates what a set of LLM workloads costs today at standard
+on-demand rates, then shows — with every price linked to the provider's own
+pricing page — what you could save via model downgrade/routing, prompt
+caching, Batch processing, and committed capacity.
 
-First, run the development server:
+**The AI helps you describe your workloads. It never touches the money.**
+All calculations are done by deterministic TypeScript (`src/lib/cost/engine.ts`)
+over a verified price catalogue, using integer micro-dollar arithmetic.
+
+## Features
+
+- **6 provider groups, 16 models**: OpenAI, Anthropic, Google Gemini, Mistral,
+  DeepSeek, Groq (hosted open-weight) — flagship/mid/smallest tiers where the
+  provider publishes them (see Pricing honesty below).
+- **Multi-workload input** with per-workload volume, token sizes, latency
+  sensitivity and a quality floor; draft autosaves to `localStorage`.
+- **Plain-English AI intake** (optional): a structured-JSON extraction step
+  validated with Zod. Estimated fields are badged “inferred — please check”,
+  unknown fields are listed as missing, and everything stays editable.
+  Manual fallback is always available.
+- **No double counting**: levers apply as a waterfall (baseline → routing →
+  caching → Batch → committed capacity), each measured against the previous
+  subtotal. Cache-hit/write/plain tokens partition input exactly.
+- **Savings waterfall + charts** (Recharts), per-lever reasons including
+  *why a lever was skipped* (e.g. no published Batch price, realtime workload).
+- **Committed capacity** modelled as an explicitly labelled **20% assumption**
+  applied last — never presented as a provider price.
+- **Save & share**: server-recomputed reports persisted in Supabase, public
+  `/r/[slug]` URLs with workload names/title redacted and dynamic Open Graph
+  images, plus optional email delivery of the report link via Resend.
+- **Hard $5/day AI spend cap** in the database (`ai_spend_ledger` with atomic
+  reserve/settle), rate limiting on API routes, and graceful degradation:
+  with no keys configured the app still runs (manual intake, in-memory reports).
+
+## Pricing honesty
+
+Every price in `src/lib/models/catalog.ts` carries its official source URL
+and the date it was checked (2026-12-17). Unpublished prices are `null` and
+the related lever is reported unavailable — never estimated. Full audit
+trail, assumptions (short-context bands, DeepSeek peak rates, …) and quality
+tier justifications: [`docs/PRICING_SOURCES.md`](docs/PRICING_SOURCES.md).
+Build history is in [`BUILD_LOG.md`](BUILD_LOG.md) — dated by actual work,
+not backfilled.
+
+## Quick start (no accounts needed)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without any `.env` values: manual intake works, results calculate locally and
+server-side, and saved reports use an in-memory store (links work until the
+server restarts — the API says `persisted: false`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Enabling production integrations
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local` and fill in what you have. Setup order:
 
-## Learn More
+1. **Supabase** (durable reports/leads/spend ledger): create a project, then
+   run `supabase/migrations/0001_init.sql` in the SQL editor. Set
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and the
+   server-only `SUPABASE_SERVICE_ROLE_KEY`.
+2. **Resend** (report emails): verify a sending domain (or use the onboarding
+   sender for testing), set `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
+3. **AI intake**: set `LLM_API_KEY`, `LLM_INTAKE_MODEL` (and optionally
+   `LLM_BASE_URL` for any OpenAI-compatible provider). The $5/day cap
+   (`LLM_DAILY_SPEND_CAP_USD`, default `5.00`) is enforced in Postgres via
+   `reserve_ai_spend`/`settle_ai_spend` — also set a matching spend limit on
+   the provider key itself as a second line of defence.
+4. Set `NEXT_PUBLIC_APP_URL` to your public origin for absolute share/email links.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy (Vercel)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Push the repo to GitHub and import it in Vercel (framework preset: Next.js).
+2. Add the env vars above in Project → Settings → Environment Variables
+   (Production + Preview).
+3. Deploy. `next build` needs no keys — missing integrations degrade gracefully.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server (Turbopack) |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Route typegen + `tsc --noEmit` |
+| `npm run test:run` | Vitest (money, catalogue, schemas, engine, rate limit, redaction, intake parsing) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Architecture
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/
+    page.tsx                 home (TokenWiseApp)
+    r/[slug]/page.tsx        public shared report + generateMetadata
+    r/[slug]/opengraph-image.tsx  dynamic OG image per report
+    api/intake/              POST plain-English -> structured workloads (rate-limited, $5/day-capped)
+    api/reports/             POST calculate+redact+persist (+lead/email) · GET by slug
+    proxy.ts (src/proxy.ts)  Next 16 proxy: API security headers
+  components/
+    TokenWiseApp.tsx         intake + editable multi-workload form + save/share/email
+    ResultsPanel.tsx         totals, Recharts stage/lever charts, per-workload audit trail
+    ui/                      shadcn/ui-style primitives (button, card, input, …)
+  lib/
+    money.ts                 BigInt micro-dollar arithmetic (exact, half-up per line item)
+    models/catalog.ts        verified catalogue w/ sources + check date (null = unpublished)
+    schemas.ts               Zod contracts for every trust boundary
+    cost/engine.ts           deterministic waterfall optimiser (AI-free)
+    aiIntake.ts              LLM extraction only; strict JSON + Zod validation
+    supabase/server.ts       persistence + atomic AI spend ledger (+ in-memory fallback)
+    email.ts                 Resend transactional email (no-op when unconfigured)
+    redaction.ts             public-report privacy scrub
+    rateLimit.ts             per-process rate limiter (see limitation below)
+supabase/migrations/0001_init.sql
+docs/PRICING_SOURCES.md
+BUILD_LOG.md
+```
+
+## Known limitations (stated, not hidden)
+
+- **Rate limiter is per-process memory.** On serverless each instance counts
+  separately; the database-backed $5/day ledger is the global hard guard for
+  AI spend. For stricter global rate limiting, move counters to Supabase/Redis.
+- **In-memory fallbacks** (reports/leads/spend) apply only when Supabase env
+  vars are absent, i.e. local dev/CI. API responses flag `persisted: false`.
+- **Price bands simplified where documented**: OpenAI short-context rates;
+  Anthropic Haiku ≤100k-token prompts; DeepSeek peak rates (off-peak = ½).
+  Each assumption is printed in the report and in `docs/PRICING_SOURCES.md`.
+- **Intake spend accounting** reserves a conservative per-call estimate
+  (`LLM_ESTIMATED_COST_PER_CALL_USD`) against the cap; the provider's actual
+  bill may differ slightly. The cap is hard on TokenWise's own accounting.
+
+## Tech stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui-style
+components · Supabase PostgreSQL · Zod · Recharts · Resend · Vitest · Vercel
