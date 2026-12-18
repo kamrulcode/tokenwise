@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MODELS, PRICING_CHECKED_AT, PROVIDERS } from "./catalog";
-import { parseUsdToMicro } from "@/lib/money";
+import { MODELS, PRICING_CHECKED_AT, PROVIDERS } from "../catalog";
+import { parseUsdToMicro } from "@/lib/cost/money";
 
 describe("catalogue integrity", () => {
   it("covers all six provider groups with at least flagship and smallest tiers", () => {

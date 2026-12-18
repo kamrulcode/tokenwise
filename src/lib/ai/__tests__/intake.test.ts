@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseIntakeJson, IntakeError } from "./aiIntake";
+import { parseIntakeJson, IntakeError } from "../intake";
 
 const validPayload = {
   workloads: [

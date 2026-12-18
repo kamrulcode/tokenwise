@@ -14,8 +14,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ReportResult } from "@/lib/cost/engine";
-import { formatUsd } from "@/lib/money";
-import { PROVIDERS } from "@/lib/models/catalog";
+import { formatUsd } from "@/lib/cost/money";
+import { PROVIDERS } from "@/lib/pricing/catalog";
 
 function microToDollars(micro: string): number {
   // Display only (charts). Exact figures are always shown from the BigInt

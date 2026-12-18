@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { formatUsd } from "@/lib/money";
+import { formatUsd } from "@/lib/cost/money";
 import { getReportBySlug } from "@/lib/supabase/server";
 import type { ReportResult } from "@/lib/cost/engine";
 

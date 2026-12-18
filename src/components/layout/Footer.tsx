@@ -1,5 +1,5 @@
 import { Coins } from "lucide-react";
-import { PRICING_CHECKED_AT } from "@/lib/models/catalog";
+import { PRICING_CHECKED_AT } from "@/lib/pricing/catalog";
 
 /**
  * Global footer (rendered by the root layout on every page).

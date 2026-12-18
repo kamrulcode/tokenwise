@@ -1,16 +1,16 @@
-import { getModelById, MODELS, TIER_RANK, type CatalogModel } from "@/lib/models/catalog";
+import { getModelById, MODELS, TIER_RANK, type CatalogModel } from "@/lib/pricing/catalog";
 import {
   applyDiscountMicro,
   costMicroForTokens,
   parseUsdToMicro,
   savingPercent,
-} from "@/lib/money";
+} from "@/lib/cost/money";
 import {
   COMMITTED_CAPACITY_ASSUMPTION,
   COMMITTED_CAPACITY_DISCOUNT_PERCENT,
   type OptimisationOptions,
   type Workload,
-} from "@/lib/schemas";
+} from "@/lib/validation/schemas";
 
 /**
  * Deterministic cost engine.

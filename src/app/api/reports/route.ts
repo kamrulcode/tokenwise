@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { calculateReport } from "@/lib/cost/engine";
-import { sendReportEmail } from "@/lib/email";
-import { appBaseUrl } from "@/lib/env";
-import { jsonError, readJsonBody } from "@/lib/http";
-import { clientIpFromRequest, reportRateLimiter } from "@/lib/rateLimit";
-import { assertNoEmailLeak, redactForPublicReport } from "@/lib/redaction";
-import { leadCaptureSchema, reportInputSchema, type StoredReport } from "@/lib/schemas";
+import { sendReportEmail } from "@/lib/services/email";
+import { appBaseUrl } from "@/lib/utils/env";
+import { jsonError, readJsonBody } from "@/lib/utils/http";
+import { clientIpFromRequest, reportRateLimiter } from "@/lib/utils/rateLimit";
+import { assertNoEmailLeak, redactForPublicReport } from "@/lib/utils/redaction";
+import { leadCaptureSchema, reportInputSchema, type StoredReport } from "@/lib/validation/schemas";
 import { insertLead, insertReport } from "@/lib/supabase/server";
 
 /**

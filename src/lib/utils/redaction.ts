@@ -1,5 +1,5 @@
-import type { ReportInput } from "./schemas";
-import type { ReportResult } from "./cost/engine";
+import type { ReportInput } from "@/lib/validation/schemas";
+import type { ReportResult } from "@/lib/cost/engine";
 
 /**
  * Private-field redaction for shareable reports.

@@ -1,9 +1,9 @@
-import { runIntake, IntakeError } from "@/lib/aiIntake";
-import { aiDailyCapMicro, aiEstimatedCostPerCallMicro, isAiIntakeConfigured } from "@/lib/env";
-import { clientIpFromRequest, intakeRateLimiter } from "@/lib/rateLimit";
-import { intakeRequestSchema } from "@/lib/schemas";
+import { runIntake, IntakeError } from "@/lib/ai/intake";
+import { aiDailyCapMicro, aiEstimatedCostPerCallMicro, isAiIntakeConfigured } from "@/lib/utils/env";
+import { clientIpFromRequest, intakeRateLimiter } from "@/lib/utils/rateLimit";
+import { intakeRequestSchema } from "@/lib/validation/schemas";
 import { reserveAiSpend, settleAiSpend } from "@/lib/supabase/server";
-import { jsonError, readJsonBody } from "@/lib/http";
+import { jsonError, readJsonBody } from "@/lib/utils/http";
 
 /**
  * POST /api/intake — plain-English description -> structured workloads.

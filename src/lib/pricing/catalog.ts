@@ -21,8 +21,11 @@
  * See docs/PRICING_SOURCES.md for the full audit trail.
  */
 
-export type ProviderId = "openai" | "anthropic" | "google" | "mistral" | "deepseek" | "groq";
-export type QualityTier = "flagship" | "mid" | "smallest";
+import type { ProviderId, QualityTier } from "@/lib/types";
+
+// Re-exported for backwards-compatible imports (`@/lib/pricing/catalog`).
+// The definitions themselves live in lib/types (dependency-free vocabulary).
+export type { ProviderId, QualityTier };
 
 export const PRICING_CHECKED_AT = "2026-12-17";
 

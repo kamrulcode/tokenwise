@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { getEnv, isSupabaseConfigured } from "@/lib/env";
-import type { ReportInput, StoredReport } from "@/lib/schemas";
+import { getEnv, isSupabaseConfigured } from "@/lib/utils/env";
+import type { ReportInput, StoredReport } from "@/lib/validation/schemas";
 import type { ReportResult } from "@/lib/cost/engine";
 
 /**

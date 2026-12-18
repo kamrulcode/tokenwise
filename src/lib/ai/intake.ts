@@ -1,5 +1,5 @@
-import { getEnv } from "./env";
-import { intakeResultSchema, type IntakeResult } from "./schemas";
+import { getEnv } from "@/lib/utils/env";
+import { intakeResultSchema, type IntakeResult } from "@/lib/validation/schemas";
 
 /**
  * Plain-English intake.

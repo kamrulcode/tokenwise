@@ -2,12 +2,12 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ResultsPanel from "@/components/ResultsPanel";
+import ResultsPanel from "@/components/dashboard/ResultsPanel";
 import { Badge } from "@/components/ui/badge";
 import type { ReportResult } from "@/lib/cost/engine";
-import { formatUsd } from "@/lib/money";
+import { formatUsd } from "@/lib/cost/money";
 import { getReportBySlug } from "@/lib/supabase/server";
-import type { StoredReport } from "@/lib/schemas";
+import type { StoredReport } from "@/lib/validation/schemas";
 
 // Memoised so generateMetadata + the page share one fetch per request.
 const loadReport = cache(async (slug: string) => getReportBySlug(slug));

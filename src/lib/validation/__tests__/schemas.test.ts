@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { intakeResultSchema, leadCaptureSchema, reportInputSchema } from "./schemas";
+import { intakeResultSchema, leadCaptureSchema, reportInputSchema } from "../schemas";
 
 const validWorkload = {
   id: "w1",

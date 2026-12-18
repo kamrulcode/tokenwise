@@ -1,6 +1,6 @@
 # Pricing sources & audit trail
 
-Every price in `src/lib/models/catalog.ts` was read from the provider's own
+Every price in `src/lib/pricing/catalog.ts` was read from the provider's own
 pricing page on **2026-12-17** and is stored with its source URL and check
 date next to the numbers. Nothing is recalled from memory or copied from a
 third-party aggregator. If a provider does not publish a price, TokenWise

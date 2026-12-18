@@ -36,7 +36,7 @@ over a verified price catalogue, using integer micro-dollar arithmetic.
 
 ## Pricing honesty
 
-Every price in `src/lib/models/catalog.ts` carries its official source URL
+Every price in `src/lib/pricing/catalog.ts` carries its official source URL
 and the date it was checked (2026-12-17). Unpublished prices are `null` and
 the related lever is reported unavailable — never estimated. Full audit
 trail, assumptions (short-context bands, DeepSeek peak rates, …) and quality
@@ -93,31 +93,35 @@ Copy `.env.example` to `.env.local` and fill in what you have. Setup order:
 
 ```
 src/
-  app/
+  app/                       routes only (thin adapters)
     page.tsx                 home (TokenWiseApp)
-    r/[slug]/page.tsx        public shared report + generateMetadata
-    r/[slug]/opengraph-image.tsx  dynamic OG image per report
+    r/[slug]/                public shared report + generateMetadata + OG image
     api/intake/              POST plain-English -> structured workloads (rate-limited, $5/day-capped)
     api/reports/             POST calculate+redact+persist (+lead/email) · GET by slug
-    proxy.ts (src/proxy.ts)  Next 16 proxy: API security headers
+  proxy.ts                   Next 16 proxy (at src root): API security headers
   components/
-    TokenWiseApp.tsx         intake + editable multi-workload form + save/share/email
-    ResultsPanel.tsx         totals, Recharts stage/lever charts, per-workload audit trail
+    TokenWiseApp.tsx         page container: state, intake, save/share/email orchestration
     ui/                      shadcn/ui-style primitives (button, card, input, …)
+    layout/                  global chrome: Navbar, Footer
+    workload/                editable workload form pieces (WorkloadCard)
+    dashboard/               read-only results views (ResultsPanel + Recharts)
   lib/
-    money.ts                 BigInt micro-dollar arithmetic (exact, half-up per line item)
-    models/catalog.ts        verified catalogue w/ sources + check date (null = unpublished)
-    schemas.ts               Zod contracts for every trust boundary
-    cost/engine.ts           deterministic waterfall optimiser (AI-free)
-    aiIntake.ts              LLM extraction only; strict JSON + Zod validation
-    supabase/server.ts       persistence + atomic AI spend ledger (+ in-memory fallback)
-    email.ts                 Resend transactional email (no-op when unconfigured)
-    redaction.ts             public-report privacy scrub
-    rateLimit.ts             per-process rate limiter (see limitation below)
+    types/                   shared type vocabulary (depends on nothing)
+    pricing/                 verified catalogue w/ sources + check date (null = unpublished)
+    validation/              Zod contracts for every trust boundary
+    cost/                    deterministic waterfall optimiser + BigInt money (no React/next imports)
+    ai/                      LLM extraction only; strict JSON + Zod validation
+    services/                external services (Resend email)
+    supabase/                server (service role) + browser (anon) clients, spend ledger
+    utils/                   cn, http, env, rate limiting, redaction
 supabase/migrations/0001_init.sql
+docs/ARCHITECTURE.md         folder responsibilities + dependency rules
 docs/PRICING_SOURCES.md
 BUILD_LOG.md
 ```
+
+Tests live beside the code they cover in `__tests__/` folders inside each
+domain (e.g. `src/lib/cost/__tests__/engine.test.ts`).
 
 ## Known limitations (stated, not hidden)
 

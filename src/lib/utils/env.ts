@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseUsdToMicro } from "./money";
+import { parseUsdToMicro } from "@/lib/cost/money";
 
 /**
  * Environment handling.

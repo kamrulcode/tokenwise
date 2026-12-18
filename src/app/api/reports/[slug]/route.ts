@@ -1,6 +1,6 @@
-import { clientIpFromRequest, publicReportRateLimiter } from "@/lib/rateLimit";
+import { clientIpFromRequest, publicReportRateLimiter } from "@/lib/utils/rateLimit";
 import { getReportBySlug } from "@/lib/supabase/server";
-import { jsonError } from "@/lib/http";
+import { jsonError } from "@/lib/utils/http";
 
 /** GET /api/reports/[slug] — fetch a previously saved (already redacted) report. */
 export async function GET(request: Request, ctx: RouteContext<"/api/reports/[slug]">) {

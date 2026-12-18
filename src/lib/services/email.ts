@@ -1,6 +1,6 @@
 import { Resend } from "resend";
-import { getEnv, isEmailConfigured } from "./env";
-import { formatUsd } from "./money";
+import { getEnv, isEmailConfigured } from "@/lib/utils/env";
+import { formatUsd } from "@/lib/cost/money";
 
 /**
  * Transactional email via Resend.

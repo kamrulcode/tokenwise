@@ -5,7 +5,7 @@ import {
   formatUsd,
   parseUsdToMicro,
   savingPercent,
-} from "./money";
+} from "../money";
 
 describe("parseUsdToMicro", () => {
   it("parses whole and fractional prices exactly", () => {

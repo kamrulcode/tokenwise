@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { assertNoEmailLeak, redactForPublicReport } from "./redaction";
-import { calculateReport } from "./cost/engine";
-import type { ReportInput } from "./schemas";
+import { assertNoEmailLeak, redactForPublicReport } from "../redaction";
+import { calculateReport } from "@/lib/cost/engine";
+import type { ReportInput } from "@/lib/validation/schemas";
 
 const input: ReportInput = {
   title: "Acme Corp LLM audit",

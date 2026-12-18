@@ -108,3 +108,29 @@ Gaps found and filled today:
 - Verified: 35 tests pass, ESLint + typecheck clean, production build passes,
   `next dev` smoke-tested (home 200 with navbar/footer rendered). No new
   application pages were created in this increment, per the brief.
+
+## 2026-12-18 (later) — scalable folder restructure
+
+Reorganised `src/lib` (flat files) into domain folders via `git mv` so file
+history follows the moves; all 28 importing files were repathed mechanically
+and verified by typecheck/tests/build:
+- `lib/models/` → `lib/pricing/` (catalogue), `lib/aiIntake.ts` → `lib/ai/intake.ts`,
+  `lib/schemas.ts` → `lib/validation/schemas.ts`, `lib/email.ts` → `lib/services/email.ts`,
+  `lib/money.ts` → `lib/cost/money.ts`, and `cn/http/env/rateLimit/redaction`
+  → `lib/utils/`. `lib/cost/engine.ts` and `lib/supabase/server.ts` stayed.
+- New: `lib/types/index.ts` (dependency-free `ProviderId`/`QualityTier` —
+  catalogue now imports and re-exports them), `lib/supabase/client.ts`
+  (browser anon-client factory; unused by UI for now by design — all data
+  flows through API routes), and `index.ts` barrels per lib domain folder.
+- `components/ResultsPanel.tsx` → `components/dashboard/ResultsPanel.tsx`;
+  the workload fieldset was extracted from `TokenWiseApp.tsx` into
+  `components/workload/WorkloadCard.tsx` (controlled, props-only; the
+  `InferredBadge` moved with it). `TokenWiseApp` is now purely the container.
+- Tests moved into `__tests__/` beside their domains (colocated, still one
+  `src/**/*.test.ts` glob). Cost-core independence verified by grep: zero
+  `react`/`next`/`components` imports in `cost/`, `pricing/`, `validation/`, `types/`.
+- Documented in `docs/ARCHITECTURE.md` (folder responsibilities, dependency
+  direction, extension recipes); README tree updated. Historical BUILD_LOG
+  entries keep the paths that were correct on their dates.
+- Verified: 35 tests pass, lint + typecheck clean, production build passes,
+  dev-server smoke test after the move.

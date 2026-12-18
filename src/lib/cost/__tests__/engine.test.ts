@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calculateReport, calculateWorkload, partitionInputTokens } from "./engine";
-import type { OptimisationOptions, Workload } from "@/lib/schemas";
+import { calculateReport, calculateWorkload, partitionInputTokens } from "../engine";
+import type { OptimisationOptions, Workload } from "@/lib/validation/schemas";
 
 const allOn: OptimisationOptions = {
   applyPromptCaching: true,
