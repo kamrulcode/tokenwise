@@ -134,3 +134,29 @@ and verified by typecheck/tests/build:
   entries keep the paths that were correct on their dates.
 - Verified: 35 tests pass, lint + typecheck clean, production build passes,
   dev-server smoke test after the move.
+
+## 2026-12-18 (later) — SaaS landing page at `/`, analyser moved to `/calculator`
+
+- `src/app/page.tsx` is now the marketing landing page; the existing analyser
+  moved unchanged to `src/app/calculator/page.tsx` (primary CTA target
+  everywhere: hero, navbar, preview card, final CTA).
+- New `src/components/landing/`: `Hero` (exact brief headline/subheadline,
+  primary “Analyze My AI Costs” → `/calculator`, secondary “How It Works” →
+  `#how-it-works`), `DashboardPreview`, `HowItWorks` (3 steps), `Benefits`
+  (routing, caching, Batch, committed capacity — each with its caveat),
+  `ProvidersSection`, `FaqSection` (native `<details>` accordion, no JS
+  state), `FinalCta`. Global Navbar/Footer from the root layout frame the page.
+- Honesty by construction: no testimonials, customer counts, or fabricated
+  statistics anywhere. The dashboard preview is the real engine's output for
+  fully disclosed example inputs (labelled “sample calculation” on the card);
+  the providers section renders model names/counts computed from
+  `lib/pricing/catalog.ts` at render time; the 20% committed figure is
+  described as an assumption in the benefits card and FAQ.
+- Navbar links updated (How it works / Providers / FAQ + Calculator CTA
+  button, desktop and mobile). Guides in `docs/ARCHITECTURE.md` and README
+  tree updated for `landing/` and `/calculator`.
+- Verified: 35 tests pass, lint + typecheck clean, production build passes
+  (`/` and `/calculator` both static), dev-server smoke checks for headline,
+  subheadline, CTA hrefs, all sections, provider names/models, FAQ, labelled
+  sample numbers ($3,600 → $24 on the disclosed example), and absence of
+  testimonial/trusted-by claims.

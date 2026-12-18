@@ -94,7 +94,8 @@ Copy `.env.example` to `.env.local` and fill in what you have. Setup order:
 ```
 src/
   app/                       routes only (thin adapters)
-    page.tsx                 home (TokenWiseApp)
+    page.tsx                 landing page (hero, how-it-works, benefits, providers, FAQ)
+    calculator/page.tsx      cost analyser (TokenWiseApp) — primary CTA target
     r/[slug]/                public shared report + generateMetadata + OG image
     api/intake/              POST plain-English -> structured workloads (rate-limited, $5/day-capped)
     api/reports/             POST calculate+redact+persist (+lead/email) · GET by slug
@@ -105,6 +106,7 @@ src/
     layout/                  global chrome: Navbar, Footer
     workload/                editable workload form pieces (WorkloadCard)
     dashboard/               read-only results views (ResultsPanel + Recharts)
+    landing/                 marketing sections (hero, dashboard preview, benefits, FAQ)
   lib/
     types/                   shared type vocabulary (depends on nothing)
     pricing/                 verified catalogue w/ sources + check date (null = unpublished)

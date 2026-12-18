@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Coins, Menu, X } from "lucide-react";
+import { Calculator, Coins, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils/cn";
  *
  * Responsive pattern: on `md:` screens and up the links sit in a row; below
  * that they collapse behind a hamburger button that toggles a dropdown panel
- * (`useState`, no extra library). The links are in-page anchors to the three
- * steps of the optimiser on the home page — ids are set in TokenWiseApp.tsx.
+ * (`useState`, no extra library). Section links anchor to the landing page;
+ * the calculator itself lives at /calculator (also the primary CTA target).
  */
 const NAV_LINKS = [
-  { href: "/#intake", label: "Describe usage" },
-  { href: "/#workloads", label: "Your workloads" },
-  { href: "/#results", label: "Results" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#providers", label: "Providers" },
+  { href: "/#faq", label: "FAQ" },
 ] as const;
 
 export default function Navbar() {
@@ -40,6 +40,13 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href="/calculator"
+            className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <Calculator className="size-4" aria-hidden />
+            Analyze My AI Costs
+          </Link>
         </div>
 
         {/* Mobile toggle */}
@@ -68,6 +75,14 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+          <Link
+            href="/calculator"
+            className="mt-1 inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+            onClick={() => setOpen(false)}
+          >
+            <Calculator className="size-4" aria-hidden />
+            Analyze My AI Costs
+          </Link>
         </div>
       </div>
     </header>

@@ -10,7 +10,8 @@ adapters over those pure libraries.
 ```
 src/
   app/                        # Routes only — keep these files thin
-    page.tsx                  # Home route → <TokenWiseApp/>
+    page.tsx                  # Landing page → components/landing sections
+    calculator/page.tsx       # Cost analyser route → <TokenWiseApp/>
     r/[slug]/                 # Public shared report route
       page.tsx                #   generateMetadata + report (loads in-page for a real 404)
       opengraph-image.tsx     #   dynamic OG image per report
@@ -25,6 +26,7 @@ src/
     layout/                   # Global chrome: Navbar (responsive), Footer
     workload/                 # Workload editing pieces (controlled, props-only)
     dashboard/                # Read-only results views (totals, charts, audit trail)
+    landing/                  # Marketing sections (hero, preview, benefits, FAQ…)
   lib/
     types/                    # Shared type vocabulary (depends on NOTHING)
     pricing/                  # Verified price catalogue (+ sources/check date)
@@ -48,6 +50,7 @@ docs/                         # ARCHITECTURE (this file), PRICING_SOURCES, BUILD
 | `components/layout/` | Navbar/Footer rendered by root layout on every page | Fetch data or own app state |
 | `components/workload/` | Controlled workload form pieces (`WorkloadCard`) | Read localStorage, call APIs, or calculate costs — props in, events out |
 | `components/dashboard/` | Presenting a `ReportResult` (cards, Recharts, lever audit trail) | Recompute savings differently from the engine (display rounding only, labelled) |
+| `components/landing/` | Marketing sections; preview/providers render live-or-catalogue-derived data | Claim testimonials, customer counts, or statistics not computed from disclosed example inputs or the catalogue |
 | `components/TokenWiseApp.tsx` | Page state orchestration: intake mapping, draft persistence, save flow | Contain reusable fieldsets (extract to `workload/`) or pricing numbers |
 | `lib/types/` | Type-only vocabulary (`ProviderId`, `QualityTier`) | Runtime code or imports from sibling lib folders (keeps the graph acyclic) |
 | `lib/pricing/` | The catalogue: prices as decimal strings, `null` = unpublished, source URL + check date per model | Estimate prices, or import React/engine code |
