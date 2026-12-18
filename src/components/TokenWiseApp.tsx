@@ -237,10 +237,6 @@ export default function TokenWiseApp() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8">
       <header className="space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="text-2xl font-bold tracking-tight">TokenWise</span>
-          <Badge>LLM cost optimiser</Badge>
-        </div>
         <p className="max-w-3xl text-muted-foreground">
           Estimate what your LLM workloads cost today, then see — with every price sourced from official provider pages —
           what model routing/downgrades, prompt caching, Batch, and committed capacity could save. The AI only helps
@@ -249,7 +245,7 @@ export default function TokenWiseApp() {
       </header>
 
       {/* ---------------- AI intake */}
-      <Card>
+      <Card id="intake" className="scroll-mt-20">
         <CardHeader>
           <CardTitle>1 · Describe your usage (optional AI help)</CardTitle>
           <CardDescription>
@@ -296,7 +292,7 @@ export default function TokenWiseApp() {
       </Card>
 
       {/* ---------------- Manual / review form */}
-      <Card>
+      <Card id="workloads" className="scroll-mt-20">
         <CardHeader>
           <CardTitle>2 · Your workloads (review &amp; edit)</CardTitle>
           <CardDescription>
@@ -410,7 +406,7 @@ export default function TokenWiseApp() {
       {/* ---------------- Results */}
       {result ? (
         <>
-          <section aria-label="Results">
+          <section aria-label="Results" id="results" className="scroll-mt-20">
             <h2 className="mb-4 text-xl font-semibold">3 · Results — deterministic, with sources</h2>
             <ResultsPanel result={result} />
           </section>
@@ -456,10 +452,6 @@ export default function TokenWiseApp() {
         </>
       ) : null}
 
-      <footer className="text-xs text-muted-foreground">
-        Prices checked 2026-12-17 against official provider pages — see docs/PRICING_SOURCES.md. Estimates only: confirm
-        committed-use and regional pricing with each provider before budgeting.
-      </footer>
     </div>
   );
 }

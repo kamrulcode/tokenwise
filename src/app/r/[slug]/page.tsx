@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/r/[slug]">): Prom
 function ReportContent({ report }: { report: StoredReport }) {
   const result = toResult(report);
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xl font-bold">TokenWise report</span>
         <Badge variant="secondary">Public — workload names &amp; title redacted</Badge>
@@ -48,7 +48,7 @@ function ReportContent({ report }: { report: StoredReport }) {
           Create your own TokenWise report
         </Link>
       </p>
-    </main>
+    </div>
   );
 }
 

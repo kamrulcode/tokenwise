@@ -78,3 +78,33 @@ multi-day schedule.
   Not yet done:
   creating the Supabase/Resend/LLM accounts (none exist yet — see README
   setup), applying the migration, and deploying to Vercel.
+
+## 2026-12-18 — Day-1 setup audit (project already existed)
+
+The Day-1 brief (Next.js App Router + TypeScript + Tailwind + ESLint + `src/`
++ shadcn/ui + Lucide on Windows/VS Code) was audited against the repo instead
+of scaffolding over it — everything was already in place from 2026-12-17:
+Next 16.5.3, React 19, Tailwind CSS v4 (`src/app/globals.css`), ESLint,
+`@/*` path alias (`tsconfig.json`), folder structure
+(`app/`, `components/ui/`, `lib/{cost,models,supabase}`), all dependencies in
+`package.json`. No files were recreated or overwritten.
+
+Gaps found and filled today:
+- `src/components/layout/Navbar.tsx` — responsive global navbar (sticky,
+  desktop links row, mobile hamburger panel via `useState`, Lucide
+  `Coins`/`Menu`/`X` icons — `lucide-react` was installed but previously unused).
+- `src/components/layout/Footer.tsx` — global footer (Server Component) whose
+  pricing-check date reads `PRICING_CHECKED_AT` from the catalogue so it
+  cannot drift from the prices.
+- Both wired into `src/app/layout.tsx` (`Navbar` → `<main>` → `Footer`), so
+  every page including `/r/[slug]` gets them; the page-local header/footer in
+  `TokenWiseApp.tsx` were removed to avoid duplication, and section ids
+  (`#intake`, `#workloads`, `#results`, with `scroll-mt-20` for the sticky
+  navbar) were added for the nav anchor links.
+- `components.json` — the missing shadcn/ui config (new-york style, neutral
+  base colour, CSS variables, `@/components`/`@/lib/utils` aliases, Lucide
+  icon library), so future `npx shadcn@latest add ...` commands work.
+  Existing `ui/` primitives remain the hand-vendored shadcn-style set.
+- Verified: 35 tests pass, ESLint + typecheck clean, production build passes,
+  `next dev` smoke-tested (home 200 with navbar/footer rendered). No new
+  application pages were created in this increment, per the brief.
