@@ -118,7 +118,8 @@ src/
     utils/                   cn, http, env, rate limiting, redaction
 supabase/migrations/0001_init.sql
 docs/ARCHITECTURE.md         folder responsibilities + dependency rules
-docs/PRICING_SOURCES.md
+docs/PRICING_SOURCES.md      pricing audit trail + dataset contract
+docs/MODEL_TIERS.md          quality tiers by task type + justifications
 BUILD_LOG.md
 ```
 

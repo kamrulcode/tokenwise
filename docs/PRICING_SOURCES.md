@@ -69,9 +69,44 @@ quality measurement.
 - Mistral publishes no cached-input price for Small 4 / Ministral 3
   (shown as "–"), so prompt-caching savings are unavailable for them.
 
+## Dataset contract (structured 2026-12-18)
+
+The dataset is `src/lib/pricing/catalog.ts` (types: `CatalogModel`,
+`ModelPricing`, `VerificationStatus`). Every model entry carries:
+
+| Field | Meaning |
+|---|---|
+| `providerId` | Group: `openai`, `anthropic`, `google`, `mistral`, `deepseek`, `groq` (see `lib/types`) |
+| `id` | Stable internal id used in workloads/reports (never reused) |
+| `apiModelId` | Provider API model id — non-null only where captured from an official page |
+| `name` | Display name as shown on the provider's pricing page |
+| `pricing.inputUsdPer1M` / `outputUsdPer1M` | USD per 1M tokens, exact decimal strings (parsed to BigInt micro-dollars; never floats) |
+| `pricing.cachedInputUsdPer1M` | Cache-read price per 1M, or `null` when unpublished |
+| `pricing.cacheWriteUsdPer1M` | Cache-write price per 1M, or `null` when unpublished / billed at input rate (duration — 5m Anthropic, 30m OpenAI — stated in `notes`) |
+| `pricing.batchDiscountPercent` | Provider-stated Batch discount (50 where documented), else `null` — the engine never assumes it |
+| `tier` + `tierBasis` | `flagship` / `mid` / `smallest` with the auditable provider-doc justification; task-type routing semantics in `docs/MODEL_TIERS.md` |
+| `contextWindowTokens` | Verified context size, or `null` when the provider states only an inexact figure (e.g. "256K") or none |
+| `pricingSourceUrl`, `pricingCheckedAt` | Official pricing URL and the date prices were captured from it |
+| `verificationStatus` + `verificationNote` | `"verified"` = prices **and** API id captured from official pages; `"requires-verification"` = something material was not captured and must be checked before the entry is trusted. New entries must start as `"requires-verification"`. Catalogue tests enforce: verified ⇒ non-null `apiModelId`; requires-verification ⇒ note says what is missing. |
+
+`null` always means "the provider does not publish this" — never "zero" and
+never a placeholder. The engine treats nulls as *lever unavailable*, with the
+reason shown in reports.
+
+2026-12-18 additions (prices unchanged, last captured 2026-12-17): API ids
+for Anthropic verified on
+https://platform.claude.com/docs/en/about-claude/model-deprecations
+(all three Active) and for Mistral on
+https://docs.mistral.ai/inference/model-selection plus the Mistral Large 4 /
+Ministral 3 (3B) model pages (pinned ids stored, `-latest` aliases noted).
+Mistral Large 4 context (1M) verified on its model page. As of this audit
+all 16 entries are `"verified"`; the two providers with only two priced
+models (DeepSeek, Groq) remain documented gaps, not unverified entries.
+
 ## Re-verification checklist (before any release)
 
 - [ ] Re-open each URL above; diff every number in `catalog.ts`.
+- [ ] Confirm each `apiModelId` is still listed by the provider (and not retired — cf. Anthropic's deprecations page).
 - [ ] Update `PRICING_CHECKED_AT`; re-run `npm run test:run`.
 - [ ] Check for new long-context bands, cache-write price changes
       (e.g. Google's announced Jan 2027 caching change), and retired models.

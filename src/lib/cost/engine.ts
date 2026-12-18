@@ -151,7 +151,7 @@ function monthlyCostMicro(
   // Cache-write price: provider-published write price when available; otherwise the
   // standard input price (correct for DeepSeek cache-miss billing and for Gemini's
   // implicit caching, which publishes no separate write price at the check date).
-  const writePrice = p.cacheWrite5mUsdPer1M ?? p.inputUsdPer1M;
+  const writePrice = p.cacheWriteUsdPer1M ?? p.inputUsdPer1M;
   const writeMicro = discountedPriceMicro(parseUsdToMicro(writePrice), batchDiscountPercent);
   const hitMicro =
     p.cachedInputUsdPer1M === null

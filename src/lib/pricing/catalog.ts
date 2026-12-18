@@ -36,11 +36,31 @@ export interface ModelPricing {
   outputUsdPer1M: string;
   /** Cache-read ("cached input" / "cache hit") price per 1M tokens, or null if the provider publishes none. */
   cachedInputUsdPer1M: string | null;
-  /** 5-minute cache-write price per 1M tokens, or null if not published / not applicable. */
-  cacheWrite5mUsdPer1M: string | null;
+  /**
+   * Cache-write price per 1M tokens, or null if the provider publishes none
+   * (or bills cache writes at the standard input rate — see per-model notes).
+   * Duration varies by provider: Anthropic publishes a 5-minute write,
+   * OpenAI a 30-minute write for the models below — the model's `notes`
+   * state which. The engine only ever charges write tokens at this price
+   * (falling back to the input price), never additionally at the read price.
+   */
+  cacheWriteUsdPer1M: string | null;
   /** Provider-stated Batch discount percent (e.g. 50), or null when Batch pricing is not published. */
   batchDiscountPercent: number | null;
 }
+
+/**
+ * Verification status of a catalogue entry.
+ * - "verified": input/output prices AND the API model id were captured from
+ *   official provider pages (see `pricingSourceUrl` + `verificationNote`).
+ * - "requires-verification": something material was NOT captured from an
+ *   official page (e.g. only a display name, or a price seen on a
+ *   third-party page). Entries in this state must be re-checked before
+ *   their numbers are trusted in a report. As of the last audit every entry
+ *   below is "verified"; new entries must start as "requires-verification"
+ *   until checked — never the other way round.
+ */
+export type VerificationStatus = "verified" | "requires-verification";
 
 export interface CatalogModel {
   /** Stable internal id used in reports/workloads. Never reused across providers. */
@@ -59,6 +79,9 @@ export interface CatalogModel {
   pricing: ModelPricing;
   pricingSourceUrl: string;
   pricingCheckedAt: string;
+  verificationStatus: VerificationStatus;
+  /** What was captured, from where, and when — including alias ids and any field still requiring verification. */
+  verificationNote: string;
   /** Assumption/limitation the user must see alongside the price (long-context bands, peak hours, …). */
   notes: string;
 }
@@ -117,11 +140,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "8.00",
       outputUsdPer1M: "40.00",
       cachedInputUsdPer1M: "0.40",
-      cacheWrite5mUsdPer1M: "10.00",
+      cacheWriteUsdPer1M: "10.00",
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: OPENAI_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "Short-context rates (requests up to 272,000 input tokens incl. cached). Long-context rates are higher — see source. Cache-write price shown is the 30-minute write.",
   },
@@ -139,11 +165,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "2.00",
       outputUsdPer1M: "10.00",
       cachedInputUsdPer1M: "0.10",
-      cacheWrite5mUsdPer1M: "2.50",
+      cacheWriteUsdPer1M: "2.50",
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: OPENAI_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "Short-context rates (up to 272,000 input tokens incl. cached). Cache-write price shown is the 30-minute write.",
   },
@@ -161,11 +190,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "0.10",
       outputUsdPer1M: "0.50",
       cachedInputUsdPer1M: "0.01",
-      cacheWrite5mUsdPer1M: "0.125",
+      cacheWriteUsdPer1M: "0.125",
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: OPENAI_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "Short-context rates (up to 272,000 input tokens incl. cached). Cache-write price shown is the 30-minute write.",
   },
@@ -178,7 +210,7 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
     providerId: "anthropic",
     providerName: "Anthropic",
     name: "Claude Opus 5.5",
-    apiModelId: null,
+    apiModelId: "claude-opus-5-5",
     tier: "flagship",
     tierBasis:
       "Anthropic's pricing docs advise starting with Opus for most workloads, then comparing Sonnet/Haiku — Opus is its flagship family.",
@@ -187,19 +219,23 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "4.00",
       outputUsdPer1M: "20.00",
       cachedInputUsdPer1M: "0.20",
-      cacheWrite5mUsdPer1M: "5.00",
+      cacheWriteUsdPer1M: "5.00",
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: ANTHROPIC_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
-    notes: "Standard (global) rates. US-only inference (`inference_geo: \"us\"`) carries a 1.1x multiplier per source.",
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
+    notes:
+      "Standard (global) rates. US-only inference (`inference_geo: \"us\"`) carries a 1.1x multiplier per source. API model id verified 2026-12-18 against Anthropic's model-deprecations table (Active).",
   },
   {
     id: "anthropic-claude-sonnet-5.5",
     providerId: "anthropic",
     providerName: "Anthropic",
     name: "Claude Sonnet 5.5",
-    apiModelId: null,
+    apiModelId: "claude-sonnet-5-5",
     tier: "mid",
     tierBasis:
       "Middle family in Anthropic's Opus > Sonnet > Haiku ladder; named by Anthropic as the step-down from Opus for cost comparison.",
@@ -208,19 +244,23 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "2.00",
       outputUsdPer1M: "10.00",
       cachedInputUsdPer1M: "0.10",
-      cacheWrite5mUsdPer1M: "2.50",
+      cacheWriteUsdPer1M: "2.50",
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: ANTHROPIC_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
-    notes: "Standard (global) rates; US-only inference carries a 1.1x multiplier per source.",
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
+    notes:
+      "Standard (global) rates; US-only inference carries a 1.1x multiplier per source. API model id verified 2026-12-18 against Anthropic's model-deprecations table (Active).",
   },
   {
     id: "anthropic-claude-haiku-5.5",
     providerId: "anthropic",
     providerName: "Anthropic",
     name: "Claude Haiku 5.5",
-    apiModelId: null,
+    apiModelId: "claude-haiku-5-5",
     tier: "smallest",
     tierBasis:
       "Bottom family in Anthropic's Opus > Sonnet > Haiku ladder; its lowest-priced model family on the pricing page.",
@@ -229,13 +269,16 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "0.10",
       outputUsdPer1M: "0.50",
       cachedInputUsdPer1M: "0.01",
-      cacheWrite5mUsdPer1M: "0.125",
+      cacheWriteUsdPer1M: "0.125",
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: ANTHROPIC_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
-      "Priced for prompts up to 100,000 tokens. Prompts over 100,000 tokens are billed $0.50/$2.50 per source — TokenWise assumes ≤100k prompts for this model and says so in reports.",
+      "Priced for prompts up to 100,000 tokens. Prompts over 100,000 tokens are billed $0.50/$2.50 per source — TokenWise assumes ≤100k prompts for this model and says so in reports. API model id verified 2026-12-18 against Anthropic's model-deprecations table (Active).",
   },
 
   // ---------------------------------------------------------------- Google Gemini
@@ -255,11 +298,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "4.00",
       outputUsdPer1M: "20.00",
       cachedInputUsdPer1M: "0.20",
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: GOOGLE_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "Paid-tier rates; includes thinking tokens in output. Context caching is implicit-only at the check date (no separate write price published), so cache-write tokens are modelled at the standard input price.",
   },
@@ -277,11 +323,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "3.00",
       outputUsdPer1M: "15.00",
       cachedInputUsdPer1M: "0.15",
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: GOOGLE_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "Paid-tier rates; includes thinking tokens in output. Implicit caching only at check date — cache-write tokens modelled at standard input price.",
   },
@@ -299,11 +348,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "1.50",
       outputUsdPer1M: "7.50",
       cachedInputUsdPer1M: "0.075",
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: GOOGLE_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "Paid-tier rates (a free tier exists with limits). Implicit caching only at check date — cache-write tokens modelled at standard input price.",
   },
@@ -316,65 +368,75 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
     providerId: "mistral",
     providerName: "Mistral",
     name: "Mistral Large 4",
-    apiModelId: null,
+    apiModelId: "mistral-large-4-0",
     tier: "flagship",
     tierBasis:
-      "Mistral's pricing FAQ recommends Large 'for most tasks and coding' — its flagship generalist model.",
-    contextWindowTokens: null,
+      "Mistral's compare page calls Large 4 'our most capable model for agentic coding and cybersecurity' (v26.10), and its pricing FAQ recommends Large for most tasks/coding — its flagship generalist model.",
+    contextWindowTokens: 1_000_000,
     pricing: {
       inputUsdPer1M: "0.70",
       outputUsdPer1M: "2.10",
       cachedInputUsdPer1M: "0.07",
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: MISTRAL_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
-    notes: "Global (non-regional) Standard rates; EU/regional inference is +10% per source. Batch 50% per Mistral's Batch Processing docs.",
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
+    notes:
+      "Global (non-regional) Standard rates; EU/regional inference is +10% per source. Batch 50% per Mistral's Batch Processing docs. API ids verified 2026-12-18 on Mistral's compare page (mistral-large-4, mistral-large-4-0, mistral-large-latest — pinned 4-0 stored); 1M context per its model page.",
   },
   {
     id: "mistral-small-4",
     providerId: "mistral",
     providerName: "Mistral",
     name: "Mistral Small 4",
-    apiModelId: null,
+    apiModelId: "mistral-small-2603",
     tier: "mid",
     tierBasis:
-      "Mistral's pricing FAQ positions Small for 'cost-sensitive projects', between Large and the Ministral edge models.",
+      "Mistral's compare page describes Small 4 as a 'hybrid model unifying instruct, reasoning, and coding in a single efficient model' (v26.03), and its pricing FAQ positions Small for cost-sensitive projects — between Large and Ministral.",
     contextWindowTokens: null,
     pricing: {
       inputUsdPer1M: "0.15",
       outputUsdPer1M: "0.60",
       cachedInputUsdPer1M: null,
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: MISTRAL_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
-      "No cached-input price is published for this model (shown as '–' in the source table), so the prompt-caching lever is unavailable for it. Batch 50% per Mistral's Batch Processing docs.",
+      "No cached-input price is published for this model (shown as '–' in the source table), so the prompt-caching lever is unavailable for it. Batch 50% per Mistral's Batch Processing docs. API ids verified 2026-12-18 on Mistral's compare page (mistral-small-2603, mistral-small-latest — pinned 2603 stored).",
   },
   {
     id: "mistral-ministral-3-3b",
     providerId: "mistral",
     providerName: "Mistral",
     name: "Ministral 3 (3B)",
-    apiModelId: null,
+    apiModelId: "ministral-3-3b-25-12",
     tier: "smallest",
     tierBasis:
-      "The 3B member of the Ministral family in Mistral's pricing table — its smallest generalist model listed.",
+      "The 3B member of the Ministral family; its model page pitches it as 'best-in-class frontier AI to the edge' and Mistral's pricing table lists it as the smallest generalist model.",
     contextWindowTokens: null,
     pricing: {
       inputUsdPer1M: "0.10",
       outputUsdPer1M: "0.10",
       cachedInputUsdPer1M: null,
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: 50,
     },
     pricingSourceUrl: MISTRAL_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
-      "No cached-input price is published for this model, so the prompt-caching lever is unavailable for it. Batch 50% per Mistral's Batch Processing docs.",
+      "No cached-input price is published for this model, so the prompt-caching lever is unavailable for it. Batch 50% per Mistral's Batch Processing docs. API ids verified 2026-12-18 on its model page (ministral-3-3b-25-12, ministral-3b-2512, ministral-3b-latest — pinned stored). Context is listed as '256K' there; the exact token count is not stated, so contextWindowTokens stays null.",
   },
 
   // ---------------------------------------------------------------- DeepSeek (PEAK rates — see notes)
@@ -392,11 +454,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "1.32",
       outputUsdPer1M: "3.96",
       cachedInputUsdPer1M: "0.044",
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: null,
     },
     pricingSourceUrl: DEEPSEEK_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "PEAK rates (Mon–Fri 01:00–04:00 and 06:00–10:00 UTC, excl. Chinese public holidays). Off-peak is exactly half per source. No Batch price is published, so the Batch lever is unavailable. DeepSeek has no separate cache-write price: cache-miss input is billed at the input rate.",
   },
@@ -414,11 +479,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "0.30",
       outputUsdPer1M: "1.20",
       cachedInputUsdPer1M: "0.006",
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: null,
     },
     pricingSourceUrl: DEEPSEEK_PRICING_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "PEAK rates; off-peak is exactly half per source. No Batch price is published, so the Batch lever is unavailable. Serving model is DeepSeek-V4.1-Flash-1214 under the `deepseek-flash` id.",
   },
@@ -438,11 +506,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "0.33",
       outputUsdPer1M: "0.71",
       cachedInputUsdPer1M: null,
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: null,
     },
     pricingSourceUrl: GROQ_MODELS_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "Developer-plan pricing from Groq's Supported Models table. No cached-input or Batch price is published there (Llama models on the same page are 'Contact Sales' and excluded), so those levers are unavailable for this model.",
   },
@@ -460,11 +531,14 @@ export const MODELS: ReadonlyArray<CatalogModel> = [
       inputUsdPer1M: "0.17",
       outputUsdPer1M: "0.36",
       cachedInputUsdPer1M: null,
-      cacheWrite5mUsdPer1M: null,
+      cacheWriteUsdPer1M: null,
       batchDiscountPercent: null,
     },
     pricingSourceUrl: GROQ_MODELS_URL,
     pricingCheckedAt: PRICING_CHECKED_AT,
+    verificationStatus: "verified",
+    verificationNote:
+      "Prices captured from the official source above on the check date; API model id as published by the provider. See docs/PRICING_SOURCES.md.",
     notes:
       "Developer-plan pricing from Groq's Supported Models table. No cached-input or Batch price is published there, so those levers are unavailable for this model.",
   },

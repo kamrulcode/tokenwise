@@ -27,9 +27,23 @@ describe("catalogue integrity", () => {
       expect(parseUsdToMicro(m.pricing.inputUsdPer1M), m.id).toBeGreaterThan(0n);
       expect(parseUsdToMicro(m.pricing.outputUsdPer1M), m.id).toBeGreaterThan(0n);
       if (m.pricing.cachedInputUsdPer1M) parseUsdToMicro(m.pricing.cachedInputUsdPer1M);
-      if (m.pricing.cacheWrite5mUsdPer1M) parseUsdToMicro(m.pricing.cacheWrite5mUsdPer1M);
+      if (m.pricing.cacheWriteUsdPer1M) parseUsdToMicro(m.pricing.cacheWriteUsdPer1M);
       if (m.pricing.batchDiscountPercent !== null) {
         expect([0, 20, 50]).toContain(m.pricing.batchDiscountPercent);
+      }
+    }
+  });
+
+  it("every entry carries an explicit verification status with a note", () => {
+    for (const m of MODELS) {
+      expect(["verified", "requires-verification"], m.id).toContain(m.verificationStatus);
+      expect(m.verificationNote.length, m.id).toBeGreaterThan(20);
+      if (m.verificationStatus === "verified") {
+        // "Verified" is a strong claim: it requires a captured API model id.
+        expect(m.apiModelId, `${m.id} is marked verified but has no API model id`).not.toBeNull();
+      } else {
+        // Unverified entries must say what is missing — never silent.
+        expect(m.verificationNote, m.id).toMatch(/verif|confirm|missing|not (captured|published)/i);
       }
     }
   });

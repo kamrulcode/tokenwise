@@ -160,3 +160,30 @@ and verified by typecheck/tests/build:
   subheadline, CTA hrefs, all sections, provider names/models, FAQ, labelled
   sample numbers ($3,600 → $24 on the disclosed example), and absence of
   testimonial/trusted-by claims.
+
+## 2026-12-18 (later) — pricing dataset contract hardened
+
+Structured the existing catalogue to the dataset brief without inventing any
+price (prices still captured 2026-12-17 from official pages):
+- Renamed `cacheWrite5mUsdPer1M` → `cacheWriteUsdPer1M` (OpenAI's published
+  write is 30-minute, Anthropic's is 5-minute; duration now stated per model
+  in `notes`). Engine/test references updated mechanically.
+- Added per-entry `verificationStatus` ("verified" | "requires-verification")
+  + `verificationNote` to all 16 models, with catalogue tests enforcing:
+  verified ⇒ non-null `apiModelId`; requires-verification ⇒ note states what
+  is missing. New entries must start as requires-verification.
+- Closed the two API-id gaps from official docs fetched today: Anthropic ids
+  verified Active on the model-deprecations page (`claude-opus-5-5`,
+  `claude-sonnet-5-5`, `claude-haiku-5-5`); Mistral ids from the compare page
+  + model pages (`mistral-large-4-0`, `mistral-small-2603`,
+  `ministral-3-3b-25-12`, pinned ids with `-latest` aliases noted; Large 4
+  context 1M verified, Ministral "256K" left null as the exact count is
+  unstated). Mistral tier bases strengthened with the compare-page wording.
+- New `docs/MODEL_TIERS.md`: tier-by-task-type routing semantics (flagship /
+  mid / smallest), quality-floor mapping, per-provider justification, and the
+  honest DeepSeek/Groq two-model gaps. `docs/PRICING_SOURCES.md` gained the
+  dataset-contract section (field meanings, null semantics, verification
+  legend, 2026-12-18 ID sources) and an ID-recheck checklist item.
+- Result: all 16 entries currently "verified"; DeepSeek/Groq still publish
+  only two priced models each, documented rather than filled with invented
+  mid-tiers. Verified: 36 tests pass, lint + typecheck clean, build passes.

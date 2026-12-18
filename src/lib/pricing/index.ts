@@ -7,4 +7,4 @@ export {
   getModelById,
   getProviderById,
 } from "./catalog";
-export type { CatalogModel, ModelPricing } from "./catalog";
+export type { CatalogModel, ModelPricing, VerificationStatus } from "./catalog";
